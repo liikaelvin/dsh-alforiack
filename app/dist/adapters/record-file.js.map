@@ -1,0 +1,1 @@
+{"version":3,"file":"record-file.js","sourceRoot":"","sources":["../../src/adapters/record-file.ts"],"names":[],"mappings":"AAAA;;;;;;;GAOG;AAEH,OAAO,EAAE,aAAa,EAAE,MAAM,SAAS,CAAC;AAExC,gCAAgC;AAChC,MAAM,UAAU,eAAe,CAAC,IAAY,EAAE,MAAe;IAC3D,aAAa,CAAC,IAAI,EAAE,GAAG,IAAI,CAAC,SAAS,CAAC,MAAM,EAAE,IAAI,EAAE,CAAC,CAAC,IAAI,EAAE,MAAM,CAAC,CAAC;AACtE,CAAC"}

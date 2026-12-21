@@ -1,0 +1,139 @@
+/**
+ * core/subconscious/readability.ts —— E1「可读度计算」（两个计数之比；纯函数·零模型·零魔数·只读·不落盘）
+ *
+ * ## 口径出处（不新造）
+ * - `team/memory-v2-structure.md` **§七.1「可读度＝两个计数之比（不用拍的常数）」**：
+ *   ```
+ *   可读度 = 激活次数 ÷ (激活次数 ＋ 未激活过的日界数)
+ *   ```
+ *   - 「**日界数是唯一的时间刻度**（跨了几个晚上），不引入小时／天数常数」；
+ *   - 「**激活没有冷却**：同一个情景里被反复提起，每次都计数 ⇒ 分母被摊薄 ⇒ 曲线变平」；
+ *   - 「久不激活 ⇒ 日界数一直涨 ⇒ 越来越模糊」。
+ * - 批任务 E1 简报：每个意群维护 `activationCount`（被点亮／被打进材料的次数，**无冷却**）与
+ *   `idleDayBoundaries`（自上次激活以来跨过的日界数）；`act = 0 ⇒ readable = 0`（明确处理除零）；
+ *   跨日界（**调用方给「跨了几个日界」**）⇒ 对所有**当日未被激活**的意群 `idle += 1`；
+ *   被激活 ⇒ `act += 1`、`idle` **清零**；「纯函数，输入输出都显式」。
+ *
+ * ## 纪律
+ * - **零模型**：不 import 任何 model／adapter／网络件；本件不调模型。
+ * - **零魔数**：本件出现的数只有 `0`／`1`（＝计数起点与单次增量）与**调用方给的日界数**；
+ *   **没有**阈值、没有小时／天数常数、没有半衰期、没有冷却时长。公式即 §七.1 原文。
+ * - **纯函数**：不读时钟／环境／随机；同输入**逐字**同输出；**返回新对象**，入参一个字段都不改（冻结）。
+ *   时间只以**日界数**形式进入（调用方数好跨了几个晚上再给），本件不取 `Date.now()`、不判昼夜。
+ * - **不静默**：非法计数（负数／非整数）、重复键、日界数为负／非整数一律**抛**（`[subconscious] …`），
+ *   不兜底、不补默认值、不静默去重。
+ *
+ * ## 本批**未接**（如实申报，不假装有依据）
+ * - **意群身份**沿用 `model.ts` 的既有口径 `sentenceId + '@' + start`（意群没有独立 id；同句内以 `start` 为身份），
+ *   本件**不新增**意群字段、不改 `SenseGroup` 一行（两个计数**不塞进** `SenseGroup.f`，也不改 `f`）。
+ * - **`▓` 侵蚀与三态**不在本单（E2 `erode.ts`）；本件只给比例，不给字。
+ * - **删除／淘汰**不在本单（E3 `prune.ts`）；**读出过滤**不在本单（E4 `recall.ts`）。
+ * - **「日界」怎么数**不在本单：跨了几个晚上由调用方给（本件既不读时钟也不知昼夜）。
+ */
+/**
+ * 意群的**身份**（与 `model.ts` 的 `senseGroupKey` 同一口径：意群无独立 id，同句内以 `start` 为身份）。
+ * 本件用它把「两个计数」挂到某个意群上，**不动 `SenseGroup` 结构**。
+ */
+export interface SenseRef {
+    readonly sentenceId: string;
+    readonly start: number;
+}
+/**
+ * 一个意群的可读度**计数记录**——本件只认这两个计数（§七.1 的分子与分母右半）。
+ * - `activationCount`：被点亮／被打进材料的次数（**无冷却**：同一情景里反复提起，每次都算）；
+ * - `idleDayBoundaries`：自上次激活以来跨过的**日界数**（唯一时间刻度；不含小时／天数）。
+ */
+export interface ReadabilityRecord {
+    readonly sentenceId: string;
+    readonly start: number;
+    readonly activationCount: number;
+    readonly idleDayBoundaries: number;
+}
+/**
+ * 可读度台账（内存态，**不落盘**）。
+ * - `records`：逐意群的计数记录（顺序＝登记序，只影响读数排列，不参与判断）；
+ * - `activatedThisDay`：**当日**已被激活的意群键（§七.1「对所有**当日未被激活**的意群 `idle += 1`」）——
+ *   它是**日内的布尔事实集合**，不是第三个计数；跨过一个日界后由 `crossDayBoundaries` 清空。
+ *
+ * **接口口径：只读 ＋ 返回新对象**（无 mutation、无副作用）。
+ */
+export interface ReadabilityLedger {
+    readonly records: readonly ReadabilityRecord[];
+    readonly activatedThisDay: readonly string[];
+}
+/** 意群身份键：`sentenceId@start`（逐字沿用 `model.ts` 的 `senseGroupKey`）。 */
+export declare function senseKey(sentenceId: string, start: number): string;
+/** 断言一条记录：键齐（不多不少）、两个计数为非负整数。 */
+export declare function assertReadabilityRecord(value: unknown): asserts value is ReadabilityRecord;
+/** 构造一条记录：校验后**冻结**；不补默认值、不夹取、不改口径。 */
+export declare function makeReadabilityRecord(input: ReadabilityRecord): ReadabilityRecord;
+/** 断言台账：键齐、记录逐条合法、记录键不重复、`activatedThisDay` 里的键都指向已登记的意群。 */
+export declare function assertReadabilityLedger(value: unknown): asserts value is ReadabilityLedger;
+/** 空台账（唯一合法起点；不内建任何默认条目、不预登记任何意群）。 */
+export declare function createLedger(): ReadabilityLedger;
+/**
+ * **可读度**＝`act ÷ (act + idle)`（§七.1 原文；比例，天然 0–1）。
+ *
+ * 除零的明确处理（简报要求「明确处理」）：`act === 0` ⇒ **`0`**。
+ * 理由（不新造口径）：act＝0 时分子为 0，且「一次都没点亮过」在 §七 里就是最模糊的一端——
+ * 但 `idle === 0` 时 `0 ÷ 0` 无定义，故**一律取 `0`**（不看 idle），这是本件对除零的**唯一**规定。
+ * 本件**不设**任何「低于 X 就算读不出」的阈值——那是 E2／E3 的事，本件只给比例。
+ */
+export declare function readabilityOf(activationCount: number, idleDayBoundaries: number): number;
+/** 一条记录的可读度（＝`readabilityOf(record.activationCount, record.idleDayBoundaries)`）。 */
+export declare function readabilityOfRecord(record: ReadabilityRecord): number;
+/**
+ * **被激活**（§七.1「激活没有冷却」）：`act += 1`、**`idle` 清零**。
+ *
+ * 「无冷却」的实际含义：同一情景里被反复提起 ⇒ **每次都算**（同一日连点 5 次 ⇒ `act = 5`），
+ * `idle` 每次都被清回 0，因此分母不会因为「短时间内重复」而增厚——曲线变平靠的是分子变大。
+ * 返回**新冻结记录**；入参不动。
+ */
+export declare function activate(record: ReadabilityRecord): ReadabilityRecord;
+/**
+ * **跨过日界**（§七.1「久不激活 ⇒ 日界数一直涨」）：`idle += 1`。
+ *
+ * 只由 `crossDayBoundaries` 在「该意群**当日未被激活**」时调用；本函数本身不做「当日有没有被激活」的判断
+ * （那是台账层的事），因此可单独用来复算（外部仪器可直接调它对账）。
+ */
+export declare function crossOneDayBoundary(record: ReadabilityRecord): ReadabilityRecord;
+/** 登记一个意群（计数从 `0`／`0` 起算；已登记 ⇒ 原样返回**新台账**，幂等、不报错、不清零）。 */
+export declare function registerSenseGroup(ledger: ReadabilityLedger, ref: SenseRef): ReadabilityLedger;
+/**
+ * 台账里**激活**一个意群：`act += 1`、`idle` 清零，并把它记进 `activatedThisDay`
+ * （供此后 `crossDayBoundaries` 判「当日未被激活」）。未登记的意群**就地登记**（首点亮从 `0`／`0` 起算）。
+ */
+export declare function activateSenseGroup(ledger: ReadabilityLedger, ref: SenseRef): ReadabilityLedger;
+/**
+ * 一次激活多个意群（顺序无关）。
+ * 〔H151〕逐条激活的**结果逐字相同**（同序、同幂等、同 `activatedThisDay` 去重），但只造 **一份**新台账、
+ * 只做一遍键索引：修前每次 `activateSenseGroup` 都复制／重校验整张 2043 条台账 ⇒ 激活 N 个＝O(N²)。
+ */
+export declare function activateSenseGroups(ledger: ReadabilityLedger, refs: readonly SenseRef[]): ReadabilityLedger;
+/**
+ * **跨过 `dayBoundariesCrossed` 个日界**（§七.1「日界数是唯一的时间刻度」）：
+ * 对所有**当日未被激活**的意群 `idle += dayBoundariesCrossed`（跨 1 个日界即 `+1`，与简报逐字同向）；
+ * `activatedThisDay` 里那些意群**不动**（当日激活过的，本日不清算），随后**清空**该集合（新的一天从空集起）。
+ *
+ * - `dayBoundariesCrossed === 0` ⇒ **不做任何事，原样返回同一台账**（没跨日界＝还在同一天，不清当日集合）；
+ * - 负数／非整数 ⇒ 抛（日界数只由调用方数，本件不猜）。
+ */
+export declare function crossDayBoundaries(ledger: ReadabilityLedger, dayBoundariesCrossed: number): ReadabilityLedger;
+/** 取一条记录（不存在 ⇒ `undefined`，不抛：未登记＝还没进计量）。 */
+export declare function findRecord(ledger: ReadabilityLedger, ref: SenseRef): ReadabilityRecord | undefined;
+/**
+ * 取一个意群的**可读度**（未登记 ⇒ `readabilityOf(0, 0)` ＝ `0`，**不发明默认值**：
+ * 「还没被点亮过」与「act=0」是同一件事，公式已定义）。
+ */
+export declare function readabilityOfSense(ledger: ReadabilityLedger, ref: SenseRef): number;
+/** 台账的逐条读数（外部仪器可据此对账；顺序＝登记序，**不排序、不截断**）。 */
+export interface ReadabilityReading {
+    readonly key: string;
+    readonly sentenceId: string;
+    readonly start: number;
+    readonly activationCount: number;
+    readonly idleDayBoundaries: number;
+    readonly readable: number;
+}
+/** 一次取全量读数（返回新冻结数组；不改台账）。 */
+export declare function readingsOf(ledger: ReadabilityLedger): readonly ReadabilityReading[];

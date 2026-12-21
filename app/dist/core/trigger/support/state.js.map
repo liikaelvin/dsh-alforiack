@@ -1,0 +1,1 @@
+{"version":3,"file":"state.js","sourceRoot":"","sources":["../../../../src/core/trigger/support/state.ts"],"names":[],"mappings":"AAeA,8CAA8C;AAC9C,MAAM,UAAU,sBAAsB,CAAC,UAA+B,IAAI;IACxE,IAAI,IAAI,GAAwB,OAAO,CAAC;IACxC,OAAO;QACL,IAAI,EAAE,GAAG,EAAE,CAAC,IAAI;QAChB,KAAK,EAAE,CAAC,KAAmB,EAAQ,EAAE;YACnC,IAAI,GAAG,KAAK,CAAC;QACf,CAAC;KACF,CAAC;AACJ,CAAC"}

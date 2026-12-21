@@ -1,0 +1,51 @@
+/**
+ * core/clock-holder.ts —— **本进程那一只钟**（core 内部的时间源登记处）
+ *
+ * ## 为什么要有这一格
+ * B-17 立了「触发器是唯一时间源」，B-18 第 1 波把 core 里**自己读钟**的地方收口到端口
+ * （`ports/clock.ts` 的 `ClockSource`）。收口时撞到一件结构事实：
+ * - `core/main.ts` 的钟是装配注入的（`MainDeps.clock`）⇒ 它自己能读到；
+ * - 但 `core/modules/due-settlement.ts`（由 `adapters/ui-api-wired.ts` 建）、
+ *   `core/salience-wire.ts`（产品链零参数调用）、`core/init/archive-form.ts`（由 cli／adapters 调）
+ *   **手上没有钟**，而它们的建库／调用点都在 core 写域之外（第 2 波才接线）。
+ *
+ * 本件给的是**同一个实例**的登记口：`createMain` 建库那一刻把 `deps.clock` 装进来，
+ * 上述三处按 `where` 名字去取。**它们读到的是同一只钟**——这正是「两套时间」要消掉的东西。
+ *
+ * * ## 它不是「模块级默认取系统钟」的兜底
+ * - **没有缺省实现**：不 new 系统钟、不读系统墙钟、不回退任何实现；
+ * - 没装就来取 ⇒ `requireClockSource` **抛错并点名是谁要的**（`where`）；
+ * - 只登记一个**已经被装配注入的** `ClockSource` 实例，本件自己不产时间。
+ *
+ * ## 既有先例（同一形态，不是新花样）
+ * `core/trace-store.ts` 的 `installTurnLanding(landing, policy)`：模块级落盘端口也是这么登记进去的，
+ * 没装时由装配方选 `compat`／`strict`。本件只做 `strict` 一档（缺 ⇒ 抛）。
+ *
+ * ## 第 2 波要做的
+ * 下面三处的**调用点**（`adapters/ui-api-wired.ts` 的 `createDueSettlement({...})`、
+ * `core/pipeline.ts` 的 `productSalienceReading()`、`cli/init-first.ts` 的 `toDeadArchive()`）
+ * 应当各自显式传 `clock`，届时本件可摘。现在留着是为了「让 core 先只有一只钟」，而不是为了让谁好写。
+ */
+import type { ClockSource } from '../ports/clock.js';
+/**
+ * 登记本进程的钟。**同一只钟重复登记 ⇒ 幂等**（`createMain` 可能被建多次）；
+ * 换另一只 ⇒ 覆盖并记一次 `replaces`（读数看得见，不静默）。
+ * 不抛的理由：`createMain` 是装配产物，夹具／脚本一个进程里建两次是合法的；
+ * 但「同一时刻有两个读法」这种病由参数检查兜住（`clock` 必须是真 `ClockSource`）。
+ */
+export declare function installClockSource(clock: ClockSource, installedByName: string): void;
+/** 已登记的钟（没装 ⇒ `null`）。**只读**：调用方自己决定「没有时怎么办」。 */
+export declare function installedClockSource(): ClockSource | null;
+/**
+ * 取本进程的钟；**没装 ⇒ 抛错点名 `where`**（不取系统时间、不发明默认实现）。
+ * `where` 写清「谁在哪一步要时间」，好让装配方一眼看出少给的是哪一格。
+ */
+export declare function requireClockSource(where: string): ClockSource;
+/** 摘掉登记（夹具跑完清场用；产品路径不调）。 */
+export declare function clearClockSource(): void;
+/** 读数：装没装、谁装的、换过几次（判据不靠猜「钟是不是同一个」）。 */
+export declare function clockSourceReadout(): {
+    readonly installed: boolean;
+    readonly installedBy: string | null;
+    readonly replaces: number;
+};

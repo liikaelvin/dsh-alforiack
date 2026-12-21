@@ -1,0 +1,33 @@
+/**
+ * core/init/doc-change-ledger.ts —— §六「它改了什么现有文档」：**只落了一处**
+ *
+ * 出处（原样句）：`初始化清单.md` L391「| **它改了什么现有文档** | 只落了一处:**"落基线"写进 [三部分架构](三部分架构.md)**;
+ * 其余只登记 |」。
+ * 状态如实登记：L391 **无独立行**；`app/src` 内 `它改了什么现有文档` **0 命中**（`_tmp/miss-init16/scan.mjs` 改前实测）。
+ * 相邻件**不重复**：`list-self-status.ts` 落的是 L386／L388／L389／L390／L392 五行（**恰不含 L391**），
+ * `baseline-snapshot.ts` 落的是"落基线"的**四行落点与两名册**（L127–L140／L262–L271），**不落"只此一处"这条账**。
+ * 口径：只落**改动账的形状与上限**，不新增文档改动、不宣布其它文档已改。无 `import`、无 I/O、不落盘、非写入口。
+ */
+/** L391 逐字（去链接记号 `[..](..)`，文字不变）：唯一的改动是"落基线"，落点＝三部分架构。 */
+export declare const BASELINE_DOC_TARGET = "\u4E09\u90E8\u5206\u67B6\u6784";
+/** L391 逐字：这笔账只有一处。 */
+export declare const ONLY_ONE_DOC_TOUCHED = "\u53EA\u843D\u4E86\u4E00\u5904";
+/** L391 逐字：除这一处以外，其余**只登记**（不算改动）。 */
+export declare const REST_IS_REGISTRATION_ONLY = "\u5176\u4F59\u53EA\u767B\u8BB0";
+/** L391 逐字（去链接记号，文字不变）：那唯一一处改的是什么。 */
+export declare const THE_ONE_CHANGE = "\"\u843D\u57FA\u7EBF\"\u5199\u8FDB \u4E09\u90E8\u5206\u67B6\u6784";
+/** 改动账：文档名 ＋ 改了什么（L391 只认一处，故本类型只作形状，不允许多条）。 */
+export type DocChange = {
+    readonly doc: string;
+    readonly what: string;
+};
+/**
+ * 断言：改动账**至多一处，且那一处必须是** `三部分架构`（L391）。
+ * 空账 ／ 多于一处 ／ 落在别的文档 ／ 说的不是"落基线" ⇒ **各自真抛**。
+ */
+export declare function assertOnlyBaselineDocTouched(changes: readonly DocChange[]): typeof ONLY_ONE_DOC_TOUCHED;
+/**
+ * 断言：某文档只被**登记**，没被改（L391「其余只登记」）。
+ * 声称改了 `三部分架构` 以外的任何文档 ⇒ **真抛**。
+ */
+export declare function assertRegistrationOnly(doc: string, claimsChanged: boolean): typeof REST_IS_REGISTRATION_ONLY;

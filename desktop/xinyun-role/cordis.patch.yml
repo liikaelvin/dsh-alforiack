@@ -1,0 +1,29 @@
+# alforiack（方寸心云 / Alforiack）—— 角色 host bundle
+#
+# M1-A 安装插件行（档案存储 ArchiveStore + 六步建档状态机 InitMachine）；
+# M2-A 在同一插件里注册 LoopBridge（agent/created、agent/pre-step、session/event、
+# 档案内 session-binding.json 1:1 绑定）。路径全部由显式配置注入，不从 cwd 猜。
+# 安装时把 archivesRoot 换成真实的档案根（<XINYUN_HOME>/archives）。
+#
+# preset 声明行：由 @deepseek-ai/dsh-agent-preset 声明式注册 `xinyun-role`
+# （config.id 为会话保存的 preset 身份；Loader 行 id 按约定为 preset-alforiack）。
+# plugins 留空：alforiack 自身已是 host 插件行，不能再作为 preset 子插件重复挂载，
+# 否则用该 preset 建 Agent 时子 scope 会再次 apply 插件并重复注册 preset（Duplicate）。
+# 注意：profile 里对 `alforiack` 行的配置覆盖只匹配插件行 id，不影响本行的行 id。
+
+- insert:
+    - id: alforiack
+      name: 'alforiack'
+      config:
+        # 显式注入：档案根目录（其下放 index.json 与 <archiveId>/）
+        archivesRoot: ''
+        # 专用 preset 标识（写进 manifest / 会话创建参数）
+        presetId: 'xinyun-role'
+        engineVersion: 'xinyun-plugin/0.1.0'
+    - id: preset-alforiack
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: 'xinyun-role'
+        name: '方寸心云'
+        description: '方寸心云（Alforiack）角色会话：角色主插件由 host 侧 alforiack 承担，不挂额外子插件，不挂通用编码工具。'
+        plugins: []

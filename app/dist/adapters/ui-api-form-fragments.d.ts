@@ -1,0 +1,33 @@
+/**
+ * adapters/ui-api-form-fragments.ts —— **建档页共用的两个表单构件**（世界开关＋四步标题）
+ *
+ * 〔2026-12-07 所有者〕手机页整组删除；本件原文件名 `ui-api-mobile-form.ts` 只是历史命名，
+ * 内容与手机无关（PC 建档壳也在用），故改名保留。
+ *
+ * ## 〔R77〕世界区只剩一个开关（`team/DECISIONS-xinyun.md` §41）
+ * - **改前**：自然环境 4 选 1 ＋ 人文环境 4 选 1（两维**强制必选、无默认值**，缺一维可见拒绝）。
+ * - **改后**：只留「与现实同步 是／否」一个单选。
+ *   自然／人文那两个下拉**删掉**（`team/DECISIONS-xinyun.md` §41「世界简化到：存在性剥离」）；两维的
+ *   **数据键位不删**（`app/data/parameters.json` 的 `env_nature`／`env_civ` 标 `status:'废止'`），
+ *   页面**不再读**它们（只读 `world_sync`）。
+ * - 开关**有缺省档「是」**：这不是「两维的默认值」，是「同一天气之下」这条裁定的默认取向
+ *   （同步＝是 ⇒ 天气＝用户所在地的实时天气）；用户可改「否」⇒ 种子＋马尔可夫链。
+ */
+/** 〔R77〕建档页那个开关的 id／name（页面与判据共用这一处字面）。 */
+export declare const WORLD_SYNC_FIELD = "world_sync";
+/** 〔R77〕开关的取值（`是`／`否` 两个 value；`是` 为缺省档）。 */
+export declare const WORLD_SYNC_VALUES: readonly ["yes", "no"];
+/** 〔R77〕世界区「两维已废止」的机读标记（页面不再是两维必选门，判据据此核「下拉确实没了」）。 */
+export declare const WORLD_RETIRED_MARKER = "data-dsh-world-shape-retired=\"1\"";
+/**
+ * **世界·场景（S1b）** 的表单片段 —— **两页共用**（手机页与 PC 壳都插这一段）。
+ *
+ * 〔R77〕只留「与现实同步 是／否」：选了「是」⇒ 位置＝用户所在地、天气＝当地实时天气；
+ * 选了「否」⇒ **不报地名**，天气＝种子＋马尔可夫链（相邻时段有延续性）。
+ */
+export declare function worldSectionHtml(options?: {
+    readonly sync?: boolean;
+    readonly idPrefix?: string;
+}): string;
+/** **初始化四步**的标题行（**照抄 C7 冻结文本**：写档案 → 编译 → 看雷达图 → 同意／重来）。 */
+export declare function initStepHeading(step: 1 | 2 | 3 | 4, extra?: string): string;

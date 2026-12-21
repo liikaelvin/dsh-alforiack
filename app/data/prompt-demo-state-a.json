@@ -1,0 +1,26 @@
+{
+  "_note": "派生自 app/selfcheck/fixtures/state-a.json 的**测试输入**(只改「主动」一个维度:0.5 / 0.9);用途=产出两份可比的产品提示",
+  "expression": {
+    "句长": {
+      "min": 0.2,
+      "max": 0.4
+    },
+    "动作密度": 0.4,
+    "比喻温度": 0.6,
+    "自我暴露": 0.3,
+    "主动": 0.5,
+    "称呼": "默认"
+  },
+  "emotion": {
+    "placeholder": 0.93751
+  },
+  "provenance": {
+    "kind": "团队构造物 · 测试输入(派生)",
+    "derivedFrom": "app/selfcheck/fixtures/state-a.json",
+    "derivedFromSha256": "d5ae760502e4e336bb9a65fe399b80c456e009dff767fbad875860550b4359d3",
+    "changed": [
+      "expression.主动=0.5"
+    ]
+  },
+  "world": {"nature":"内陆平原","civ":"城市","seed":"e0fb98d1-112e-4228-975a-f673464ced53","seedSource":"random","description":"平原城市的公寓：什么都平,连远也一样","weatherWeights":[{"name":"晴","weight":45},{"name":"多云","weight":25},{"name":"雨","weight":12},{"name":"雾","weight":3},{"name":"雪","weight":5},{"name":"风暴","weight":2},{"name":"阴","weight":8}],"sync":true}
+}
