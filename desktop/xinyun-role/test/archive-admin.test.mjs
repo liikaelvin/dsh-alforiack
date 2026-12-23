@@ -324,7 +324,10 @@ test('M3-UI1 listArchives/getArchive：多档案 + 状态（未封存/待建/rea
     });
     assert.ok(applied.archiveAdmin instanceof ArchiveAdmin);
     assert.equal(applied.archiveAdmin.onboarding, applied.onboarding);
-    assert.equal(apply({}, { workspaceSettingsPath: join(t.dir, 'no-settings-2.json') }).archiveAdmin, null);
+    const auto = apply({}, { workspaceSettingsPath: join(t.dir, 'no-settings-2.json') });
+    assert.ok(auto.archiveAdmin instanceof ArchiveAdmin, '未配 archivesRoot 时自动用默认档案根');
+    assert.equal(resolve(auto.store.archivesRoot), resolve(t.dir, 'archives-meta'));
+    assert.equal(auto.dispose().errors.length, 0);
   } finally {
     t.cleanup();
   }

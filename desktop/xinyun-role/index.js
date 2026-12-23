@@ -17,6 +17,7 @@
 
 import { ensureCompiledDataPaths } from './lib/compiled-data-paths.js';
 import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 
 import { ArchiveStore, DEFAULT_ENGINE_VERSION, DEFAULT_PRESET_ID } from './lib/archive-store.js';
 import { InitMachine } from './lib/init-machine.js';
@@ -113,17 +114,34 @@ export function apply(ctx, config = {}) {
     ...(typeof config.homedir === 'string' && config.homedir.trim() !== '' ? { homedir: config.homedir.trim() } : {}),
   });
   const storedWorkspaceSettings = loadWorkspaceSettings({ settingsFile: workspaceSettingsPath });
-  const workspaceRoot = storedWorkspaceSettings.exists
+  let workspaceRoot = storedWorkspaceSettings.exists
     ? storedWorkspaceSettings.workspaceRoot
     : configWorkspaceRoot;
   const workspaceTitle = storedWorkspaceSettings.exists
     ? storedWorkspaceSettings.workspaceTitle
     : configWorkspaceTitle;
+  let archivesRootSource = archivesRoot === '' ? 'none' : 'config';
+  let workspaceRootSource = storedWorkspaceSettings.exists
+    ? 'settings'
+    : (configWorkspaceRoot === '' ? 'none' : 'config');
   // profile 配置被市场快照重写掉时，用设置文件里持久记住的 archivesRoot 兜底（避免整插件落空句柄、路由 404）。
   // 注意：这段必须在空 archivesRoot 提前返回之前执行，否则设置文件永远读不到。
   if (archivesRoot === '' && storedWorkspaceSettings.exists === true
     && typeof storedWorkspaceSettings.data?.archivesRoot === 'string' && storedWorkspaceSettings.data.archivesRoot.trim() !== '') {
     archivesRoot = storedWorkspaceSettings.data.archivesRoot.trim();
+    archivesRootSource = 'settings';
+  }
+  // 零配置安装：没有显式 archivesRoot 时，自动落到 <DSH_HOME 或 ~/.dsh>/xinyun-role/ 下：
+  //   archives-meta = 索引/锁/回收站，archives = 共享工作区档案数据。
+  // 只在 archivesRoot 也为空时补默认 workspaceRoot，避免改变已显式配置 archivesRoot 的旧用户布局。
+  if (archivesRoot === '') {
+    const defaultBase = dirname(workspaceSettingsPath);
+    archivesRoot = join(defaultBase, 'archives-meta');
+    archivesRootSource = 'default';
+    if (workspaceRoot === '') {
+      workspaceRoot = join(defaultBase, 'archives');
+      workspaceRootSource = 'default';
+    }
   }
   const fallbackRollbackRoot = storedWorkspaceSettings.exists === true
     && typeof storedWorkspaceSettings.data?.rollbackRoot === 'string' && storedWorkspaceSettings.data.rollbackRoot.trim() !== ''
@@ -219,7 +237,9 @@ export function apply(ctx, config = {}) {
   const resolved = {
     archivesRoot, presetId, engineVersion,
     workspaceSettingsPath,
-    workspaceSettingsSource: storedWorkspaceSettings.exists ? 'settings' : (workspaceRoot !== '' ? 'config' : 'none'),
+    archivesRootSource,
+    workspaceRootSource,
+    workspaceSettingsSource: workspaceRootSource,
     ...(storedWorkspaceSettings.inaccessible === true
       ? { workspaceSettingsInaccessible: true, workspaceSettingsWarning: storedWorkspaceSettings.error } : {}),
     ...(workspaceRoot !== '' ? { workspaceRoot, workspaceTitle: workspaceTitle || DEFAULT_SHARED_WORKSPACE_TITLE } : {}),

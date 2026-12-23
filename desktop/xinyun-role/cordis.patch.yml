@@ -3,7 +3,7 @@
 # M1-A 安装插件行（档案存储 ArchiveStore + 六步建档状态机 InitMachine）；
 # M2-A 在同一插件里注册 LoopBridge（agent/created、agent/pre-step、session/event、
 # 档案内 session-binding.json 1:1 绑定）。路径全部由显式配置注入，不从 cwd 猜。
-# 安装时把 archivesRoot 换成真实的档案根（<XINYUN_HOME>/archives）。
+# 留空即自动使用 <DSH_HOME 或 ~/.dsh>/xinyun-role/archives-meta 与 .../archives；需要时再显式覆盖。
 #
 # preset 声明行：由 @deepseek-ai/dsh-agent-preset 声明式注册 `xinyun-role`
 # （config.id 为会话保存的 preset 身份；Loader 行 id 按约定为 preset-alforiack）。

@@ -60,10 +60,12 @@ test('空档案创建：workspace/runtime/manifest/index v2 映射正确', () =>
 test('host bundle 入口最小可加载（不依赖宿主服务）', () => {
   const t = tempRoot();
   try {
-    const unconfigured = apply({}, { homedir: t.dir });
-    assert.equal(unconfigured.name, 'alforiack');
-    assert.equal(unconfigured.configured, false);
-    assert.equal(unconfigured.store, null);
+    const auto = apply({}, { homedir: t.dir });
+    assert.equal(auto.name, 'alforiack');
+    assert.equal(auto.configured, true, '零配置安装自动使用默认档案根');
+    assert.ok(auto.store instanceof ArchiveStore);
+    assert.equal(resolve(auto.store.archivesRoot), resolve(t.dir, '.dsh', 'xinyun-role', 'archives-meta'));
+    auto.dispose();
 
     const configured = apply({}, { archivesRoot: t.archivesRoot, homedir: t.dir });
     assert.equal(configured.configured, true);

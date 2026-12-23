@@ -19,6 +19,7 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 - 需要 DSH 自带的 agent preset（`@deepseek-ai/dsh-agent-preset`），安装 `alforiack` 时会解析到 DSH 安装内。
 - 插件不内置模型或密钥；角色会话与 appraisal 使用 DSH 配置的模型/凭据。
 - `1.0.1` 起不再包含 `restart_dsh` 重启工具；Linux/手机环境仍未做端到端验证。
+- `1.0.2` 修复首次安装未配置档案根时无法建档的问题：未显式配置时自动使用默认目录。
 
 ## 安装
 
@@ -27,22 +28,22 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 独立包已 vendor 编译核心 `app/dist` 与数据件 `app/data`，不依赖源码 checkout：
 
 ```text
-alforiack-1.0.1.tgz
+alforiack-1.0.2.tgz
 ```
 
 也可在 **Plugins → Add plugin** 中直接粘贴：
 
 ```text
-https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.1/alforiack-1.0.1.tgz
+https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.2/alforiack-1.0.2.tgz
 ```
 
 1. 在 DSH 中打开 **Plugins → Add plugin**，选择这个 `.tgz`；或使用 DSH CLI：
 
    ```text
-   dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.0.tgz
+   dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.2.tgz
    ```
 
-2. 在插件配置中填写 `archivesRoot`（必填）；建议同时填写 `workspaceRoot`：
+2. **无需手动配置档案根**：首次安装会自动使用 `<DSH_HOME 或 ~/.dsh>/xinyun-role/archives-meta`（索引/锁/回收站）与 `.../xinyun-role/archives`（共享工作区档案数据）。如需自定义，再在插件配置中填写：
 
    ```yaml
    - id: alforiack
@@ -54,7 +55,7 @@ https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.1/alforiack-1
        attachmentRetentionDays: 30               # 默认 30；0 表示不自动删
    ```
 
-   路径必须是绝对路径。`archivesRoot` 未配置时插件仍会加载，但不会提供档案服务（fail-visible，不猜 cwd）。建议把 `workspaceRoot` 与 `archivesRoot` 分开，避免索引与档案数据混在同一目录。
+   路径必须是绝对路径。只有显式配置 `archivesRoot` 而没配置 `workspaceRoot` 时，保持旧布局（档案放在 `archivesRoot` 下）；两者都未配置时自动使用上述默认目录。
 
 3. 重启或重载 DSH，然后进入 **设置 → 心云档案**。
 
@@ -77,8 +78,8 @@ https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.1/alforiack-1
 
 | 配置 | 默认 | 说明 |
 |---|---|---|
-| `archivesRoot` | 空 | 必填。档案索引、锁、回收站元数据根目录。 |
-| `workspaceRoot` | 空 | 可选。共享工作区档案数据根；配置后档案放在 `<workspaceRoot>/<archiveId>`。建议与 `archivesRoot` 分开。 |
+| `archivesRoot` | 自动：`<DSH_HOME 或 ~/.dsh>/xinyun-role/archives-meta` | 可选。档案索引、锁、回收站元数据根目录。 |
+| `workspaceRoot` | 自动：`<DSH_HOME 或 ~/.dsh>/xinyun-role/archives` | 可选。共享工作区档案数据根；配置后档案放在 `<workspaceRoot>/<archiveId>`。与 `archivesRoot` 都为空时使用默认值。 |
 | `workspaceTitle` | `方寸心云角色` | 共享工作区显示名。 |
 | `rollbackRoot` | 空 | 可选。回滚快照根；配置后启用外部备份。 |
 | `attachmentRetentionDays` | `30` | 图片/文件副本保留天数；`0` = 不自动清理。 |
@@ -111,7 +112,7 @@ https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.1/alforiack-1
 cd desktop\xinyun-role
 node --test test\*.test.mjs
 node tool\host-smoke.mjs
-node tool\package-standalone.mjs 1.0.1
+node tool\package-standalone.mjs 1.0.2
 node tool\verify-standalone.mjs
 ```
 

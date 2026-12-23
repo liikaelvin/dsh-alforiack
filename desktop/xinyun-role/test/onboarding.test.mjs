@@ -805,8 +805,10 @@ test('M3-A apply 暴露 onboarding 句柄并导出 onboarding 模块；schema �
     assert.equal(applied.onboarding.workspaceRegistry, host.workspaceRegistry);
     assert.equal(applied.onboarding.sessionController, host.sessionController);
 
-    const unconfigured = apply({}, { homedir: t.dir });
-    assert.equal(unconfigured.onboarding, null);
+    const auto = apply({}, { homedir: t.dir });
+    assert.ok(auto.onboarding instanceof OnboardingProvisioner, '零配置安装也提供 onboarding');
+    assert.equal(resolve(auto.store.workspaceRoot), resolve(t.dir, '.dsh', 'xinyun-role', 'archives'));
+    auto.dispose();
   } finally {
     t.cleanup();
   }

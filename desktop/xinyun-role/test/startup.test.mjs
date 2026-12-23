@@ -87,7 +87,7 @@ test('启动惰性：import/apply 不加载重型模块与数据件；首次使�
   assert.equal(result.status, 0, `子进程失败\nstderr:\n${result.stderr}`);
   const summary = JSON.parse(result.stdout.trim().split(/\r?\n/u).pop());
   assert.equal(summary.configured, true);
-  assert.equal(summary.bareConfigured, false);
+  assert.equal(summary.bareConfigured, true, '零配置安装自动使用默认档案根');
   assert.equal(summary.exports, 72, '入口公开导出数 72（共享工作区设置新增 5 个导出）');
   assert.equal(Number.isFinite(summary.importMs) && summary.importMs >= 0, true);
   assert.equal(Number.isFinite(summary.applyMs) && summary.applyMs >= 0, true);

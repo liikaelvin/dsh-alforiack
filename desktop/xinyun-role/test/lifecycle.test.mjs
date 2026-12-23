@@ -716,7 +716,7 @@ test('生命周期负控制：裸 ctx apply 无资源、未配置 dispose 幂等
   const t = tempRoot('xinyun-lifecycle-lock-');
   try {
     const bare = apply({}, { homedir: t.dir });
-    assert.equal(bare.configured, false);
+    assert.equal(bare.configured, true, '零配置安装自动使用默认档案根');
     assert.equal(bare.dispose().alreadyDisposed, false);
     assert.equal(bare.dispose().alreadyDisposed, true);
     assert.equal(host.listenerCount(), 0);

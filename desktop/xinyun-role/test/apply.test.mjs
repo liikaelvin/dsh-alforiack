@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { join, resolve } from 'node:path';
 
 import { apply, FirstTurnRunner } from '../index.js';
 import { tempRoot, makeMachine, runThrough, dataDir, firstTurnInput } from './_fixtures.mjs';
@@ -45,11 +46,24 @@ test('apply 裸 ctx：无 ctx.llm 保持可加载、不抛，speech/runner 未�
     assert.equal(blank.llmPort, null);
     assert.equal(blank.runner, null);
 
-    const unconfigured = apply(undefined, { homedir: t.dir });
-    assert.equal(unconfigured.configured, false);
-    assert.equal(unconfigured.store, null);
-    assert.equal(unconfigured.llmPort, null);
-    assert.equal(unconfigured.runner, null);
+    // 零配置安装：不再因 archivesRoot 为空返回空句柄，自动落到 <homedir>/.dsh/xinyun-role 下。
+    const auto = apply(undefined, { homedir: t.dir, dataDir });
+    assert.equal(auto.configured, true);
+    assert.ok(auto.store);
+    assert.equal(resolve(auto.store.archivesRoot), resolve(t.dir, '.dsh', 'xinyun-role', 'archives-meta'));
+    assert.equal(resolve(auto.store.workspaceRoot), resolve(t.dir, '.dsh', 'xinyun-role', 'archives'));
+    assert.equal(auto.config.archivesRootSource, 'default');
+    assert.equal(auto.config.workspaceRootSource, 'default');
+    assert.equal(auto.config.workspaceSettingsSource, 'default');
+    assert.equal(auto.llmPort, null);
+    assert.equal(auto.runner, null);
+    assert.deepEqual(auto.dispose().errors, []);
+
+    // 只有显式 archivesRoot、没有 workspaceRoot 的旧配置：保持原布局（不偷偷加共享工作区根）。
+    const legacy = apply(undefined, { archivesRoot: t.archivesRoot, homedir: t.dir, dataDir });
+    assert.equal(legacy.store.workspaceRoot, null);
+    assert.equal(legacy.config.workspaceSettingsSource, 'none');
+    legacy.dispose();
   } finally { t.cleanup(); }
 });
 
