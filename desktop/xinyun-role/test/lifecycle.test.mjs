@@ -279,7 +279,7 @@ test('生命周期：12 轮 apply/dispose（含 createAgent）不累积监听/ef
         nowIso: () => '2026-12-15T00:00:00.000Z',
       });
       assert.equal(applied.configured, true);
-      assert.equal(host.listenerCount(), 4, `第 ${round} 轮 apply 后应有 4 个插件监听（含 restart marker）`);
+      assert.equal(host.listenerCount(), 3, `第 ${round} 轮 apply 后应有 3 个插件监听`);
       assert.equal(host.effectCount(), 2, 'plugin effect + bridge effect（preset 已改为声明式，不再有运行时 preset effect）');
       assert.equal(host.presetCount(), 0, 'apply 不再运行时注册 preset');
       assert.equal(applied.preset.registered, false);
@@ -435,7 +435,7 @@ test('生命周期：宿主 ctx.effect 卸载路径（不手动调 dispose）也
     const applied = apply(host.ctx, { archivesRoot: t.archivesRoot, dataDir, maxReplyChars: 150 });
     const created = await host.createAgent({ sessionId: 'sess-unload', cwd: archive.workspacePath });
     assert.equal(applied.isDisposed(), false);
-    assert.equal(host.listenerCount(), 4);
+    assert.equal(host.listenerCount(), 3);
 
     host.unloadEffects(); // 模拟宿主插件卸载：只触发 ctx.effect cleanup
     assert.equal(applied.isDisposed(), true);

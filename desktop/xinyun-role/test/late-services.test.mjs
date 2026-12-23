@@ -435,13 +435,11 @@ test('Cordis inject 晚到：tools/sessions/sessionTitle apply 后才出现 → 
     assert.deepEqual(withTools.tools.names, [...ROLE_TOOL_NAMES]);
     assert.equal(withTools.tools.gaps.some((gap) => gap.includes('tools 服务缺席')), false, '注册成功后清除缺席 gap');
     await waitFor(() => handle.loopBridge.inspect(sessionId).stableText.includes('七件工具'), 'prompt toolsEnabled refreshed');
-    assert.equal(toolDefs.size, 8, '七件角色工具 + 全局 restart_dsh 均已注册');
-    assert.equal(toolDefs.has('restart_dsh'), true, '通用重启 API 对任意 agent 可见');
+    assert.equal(toolDefs.size, 7, '七件角色工具均已注册');
 
     // 卸载/销毁清理：工具与注入 scope 全部释放，不残留。
     await host.emitSerial('agent/disposed', { agent });
-    assert.equal(toolDefs.size, 1, 'agent disposed 清理七件角色工具，保留全局 restart_dsh');
-    assert.equal(toolDefs.has('restart_dsh'), true);
+    assert.equal(toolDefs.size, 0, 'agent disposed 清理全部角色工具');
     assert.equal(handle.loopBridge.sessions.size, 0);
     assert.deepEqual(handle.dispose().errors, []);
   } finally {

@@ -1,10 +1,13 @@
 {
   "name": "alforiack",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "方寸心云 / Alforiack · DSH 角色插件：档案与会话、记忆链、情绪/信念/睡眠、白板迁移、多模态附件",
   "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.4.0"
+  },
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:host": "node tool/host-smoke.mjs",

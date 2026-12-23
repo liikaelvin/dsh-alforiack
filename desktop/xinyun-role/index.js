@@ -61,7 +61,6 @@ import { createArchiveAdminRouteHandler, createArchiveAdminHttp, createArchiveAd
 import { readService } from './lib/host-service.js';
 import { createBackgroundService } from './lib/background-service.js';
 import { createBackgroundJobRunner } from './lib/background-jobs.js';
-import { createRestartController, createRestartToolDefinition } from './lib/restart-dsh.js';
 import { createIdleWakeHandler } from './lib/idle-wake-wire.js';
 import {
   loadWorkspaceSettings,
@@ -457,62 +456,6 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  // 通用重启 API：任意 agent 可调用；重启后通过 profile 级 inbox 回到触发会话。
-  // 不要求宿主提供 tools/sessionController：缺服务时工具不注册或投递稍后重试，插件本身仍可加载。
-  let restartController = null;
-  let restartToolDisposer = null;
-  let restartToolScopeDisposer = null;
-  let restartToolNote = null;
-  if (ctx !== null && ctx !== undefined) {
-    try {
-      restartController = createRestartController({ ctx, signal: lifecycle.signal });
-      cleanupList.push({
-        label: 'restart-dsh',
-        fn: () => {
-          if (restartToolDisposer !== null) {
-            try { restartToolDisposer(); } catch { /* ignore */ }
-            restartToolDisposer = null;
-          }
-          if (restartToolScopeDisposer !== null) {
-            try { restartToolScopeDisposer(); } catch { /* ignore */ }
-            restartToolScopeDisposer = null;
-          }
-          if (restartController !== null && typeof restartController.dispose === 'function') restartController.dispose();
-        },
-      });
-    } catch (error) {
-      restartToolNote = `重启 API 未启用：${error instanceof Error ? error.message : String(error)}`;
-    }
-  }
-  if (restartController !== null) {
-    const attachRestartTool = (targetCtx) => {
-      if (disposed || restartToolDisposer !== null) return;
-      const tools = readService(targetCtx, 'tools');
-      if (!tools || typeof tools.register !== 'function') return;
-      try {
-        const raw = tools.register(createRestartToolDefinition(restartController));
-        const normalized = normalizeDisposer(raw);
-        if (normalized !== null) restartToolDisposer = normalized;
-      } catch (error) {
-        restartToolNote = `restart_dsh 工具未注册：${error instanceof Error ? error.message : String(error)}`;
-      }
-    };
-    if (typeof ctx?.inject === 'function') {
-      try {
-        const scope = ctx.inject(['tools'], (childCtx) => {
-          if (disposed) return;
-          attachRestartTool(childCtx ?? ctx);
-        });
-        const normalized = normalizeDisposer(scope);
-        if (normalized !== null) restartToolScopeDisposer = normalized;
-      } catch (error) {
-        restartToolNote = `restart_dsh 工具注入失败：${error instanceof Error ? error.message : String(error)}`;
-      }
-    } else {
-      attachRestartTool(ctx);
-    }
-  }
-
   let routeRegistered = false;
   let routeDisposer = null;
   let routeError = null;
@@ -531,7 +474,6 @@ export function apply(ctx, config = {}) {
     get runner() { return runner; },
     loopBridge,
     loopRegistered,
-    restartController,
     onboarding,
     archiveAdmin,
     background,
@@ -544,7 +486,6 @@ export function apply(ctx, config = {}) {
     },
     get note() { return note; },
     ...(loopNote === undefined ? {} : { loopNote }),
-    ...(restartToolNote === null ? {} : { restartToolNote }),
     get routeNote() { return routeNote; },
     dispose,
     isDisposed: () => disposed,

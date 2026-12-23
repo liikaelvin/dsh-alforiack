@@ -7,15 +7,18 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 - 包名：`alforiack`
 - 显示名：`方寸心云`（中文）/ `Alforiack`（英文）
 - 内部 presetId：`xinyun-role`（保持稳定；旧档案、会话绑定依赖它，不要改）
-- 主要入口：设置页「心云档案」、档案绑定会话、全局工具 `restart_dsh`、设置页「白板迁移」
+- 主要入口：设置页「心云档案」、档案绑定会话、角色工具、设置页「白板迁移」
 
 本 README 是插件的安装与使用说明。仓库根目录的 `README.md` 记录项目布局、构建与验证方式；`docs/` 包含当前实现事实源，发布说明见仓库根的 `docs/RELEASE-1.0.0.md`。本包内不重复附带开发文档。
 
 ## 环境
 
-- 本轮验收环境：Windows + DSH `0.2.2-rc.5`（Desktop / Web profile 均可）。
+- 已验证环境：Windows + DSH `0.2.2-rc.5` 与 `0.3.0-rc.2`（Desktop / Web profile 均可）。
+- 兼容声明：`engines.dsh: >=0.2.2-rc.5 <0.4.0`。
+- DSH 0.3 需要 Node `^24.22.3` 或 `>=26.13.1`。
 - 需要 DSH 自带的 agent preset（`@deepseek-ai/dsh-agent-preset`），安装 `alforiack` 时会解析到 DSH 安装内。
 - 插件不内置模型或密钥；角色会话与 appraisal 使用 DSH 配置的模型/凭据。
+- `1.0.1` 起不再包含 `restart_dsh` 重启工具；Linux/手机环境仍未做端到端验证。
 
 ## 安装
 
@@ -24,7 +27,13 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 独立包已 vendor 编译核心 `app/dist` 与数据件 `app/data`，不依赖源码 checkout：
 
 ```text
-alforiack-1.0.0.tgz
+alforiack-1.0.1.tgz
+```
+
+也可在 **Plugins → Add plugin** 中直接粘贴：
+
+```text
+https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.1/alforiack-1.0.1.tgz
 ```
 
 1. 在 DSH 中打开 **Plugins → Add plugin**，选择这个 `.tgz`；或使用 DSH CLI：
@@ -93,7 +102,6 @@ alforiack-1.0.0.tgz
 - 角色记忆/认知/便签/日记/说法工具：按封存权限表执行；每次写入带权限检查和审计。
 - `attachment_read`：档案有附件时动态注册；按 `#att-xxxxxxxx` 或文件名读取，图片通过宿主重新展示，文本小文件给节选，二进制/大文件给路径。
 - `migration_write` / `migration_status` / `migration_finish`：仅白板迁移会话可用；封存后即使工具还在 scope 里也拒绝写入。
-- `restart_dsh`：全局工具，必须显式 `confirm:true`；通过 profile 级 inbox 和进程树外 helper 等当前回合结束再重启 DSH，启动后把消息发回原会话。当前验证以 Windows 为主。
 
 ## 开发与验证
 
@@ -103,7 +111,7 @@ alforiack-1.0.0.tgz
 cd desktop\xinyun-role
 node --test test\*.test.mjs
 node tool\host-smoke.mjs
-node tool\package-standalone.mjs 1.0.0
+node tool\package-standalone.mjs 1.0.1
 node tool\verify-standalone.mjs
 ```
 
