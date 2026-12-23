@@ -6,6 +6,8 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 
 本仓库是正式版从原「方寸心云」项目整理出的独立 DSH 插件项目。插件运行所需的核心编译产物与数据件已随仓库提供（`app/dist`、`app/data`），不需要再检出原项目。
 
+> **官方声明**：本仓库（https://github.com/liikaelvin/dsh-alforiack）是 Alforiack / 方寸心云的唯一官方仓库与发布渠道；未授权任何第三方以 Alforiack / 方寸心云名义发布、合作或提供背书。其他项目若提及本设计，属于独立借鉴，与本项目无隶属、合作、审核或背书关系。
+
 - 包名：`alforiack`
 - 显示名：`方寸心云`（中文）/ `Alforiack`（英文）
 - 内部 presetId：`xinyun-role`

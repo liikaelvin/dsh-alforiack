@@ -4,6 +4,8 @@ DeepSeek Harness（DSH）的角色 host bundle。
 
 Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定会话里：插件负责档案封存、DSH session 镜像与记忆链、情绪/信念/成长、睡眠与自主行动、后台服务、角色工具和设置页。模型由 DSH 提供，角色是**模型 + 插件**，不是插件单独拥有一个模型。
 
+> **官方声明**：本仓库（https://github.com/liikaelvin/dsh-alforiack）是 Alforiack / 方寸心云的唯一官方仓库与发布渠道；未授权任何第三方以 Alforiack / 方寸心云名义发布、合作或提供背书。其他项目若提及本设计，属于独立借鉴，与本项目无隶属、合作、审核或背书关系。
+
 - 包名：`alforiack`
 - 显示名：`方寸心云`（中文）/ `Alforiack`（英文）
 - 内部 presetId：`xinyun-role`（保持稳定；旧档案、会话绑定依赖它，不要改）
