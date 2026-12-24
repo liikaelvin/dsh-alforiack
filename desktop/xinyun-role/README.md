@@ -15,13 +15,14 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 
 ## 环境
 
-- 已验证环境：Windows + DSH `0.2.2-rc.5` 与 `0.3.0-rc.2`（Desktop / Web profile 均可）。
+- 已验证环境：Windows + DSH `0.2.2-rc.5`、`0.3.0-rc.2` 与 `0.3.0-rc.4`（Desktop / Web profile 均可）。
 - 兼容声明：`engines.dsh: >=0.2.2-rc.5 <0.4.0`。
 - DSH 0.3 需要 Node `^24.22.3` 或 `>=26.13.1`。
 - 需要 DSH 自带的 agent preset（`@deepseek-ai/dsh-agent-preset`），安装 `alforiack` 时会解析到 DSH 安装内。
 - 插件不内置模型或密钥；角色会话与 appraisal 使用 DSH 配置的模型/凭据。
 - `1.0.1` 起不再包含 `restart_dsh` 重启工具；Linux/手机环境仍未做端到端验证。
 - `1.0.2` 修复首次安装未配置档案根时无法建档的问题：未显式配置时自动使用默认目录。
+- `1.0.3` 修复 DSH 0.3.0-rc.3+ 下角色与迁移工具未注册的问题。
 
 ## 安装
 
@@ -30,19 +31,19 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 独立包已 vendor 编译核心 `app/dist` 与数据件 `app/data`，不依赖源码 checkout：
 
 ```text
-alforiack-1.0.2.tgz
+alforiack-1.0.3.tgz
 ```
 
 也可在 **Plugins → Add plugin** 中直接粘贴：
 
 ```text
-https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.2/alforiack-1.0.2.tgz
+https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.3/alforiack-1.0.3.tgz
 ```
 
 1. 在 DSH 中打开 **Plugins → Add plugin**，选择这个 `.tgz`；或使用 DSH CLI：
 
    ```text
-   dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.2.tgz
+   dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.3.tgz
    ```
 
 2. **无需手动配置档案根**：首次安装会自动使用 `<DSH_HOME 或 ~/.dsh>/xinyun-role/archives-meta`（索引/锁/回收站）与 `.../xinyun-role/archives`（共享工作区档案数据）。如需自定义，再在插件配置中填写：
@@ -114,7 +115,7 @@ https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.2/alforiack-1
 cd desktop\xinyun-role
 node --test test\*.test.mjs
 node tool\host-smoke.mjs
-node tool\package-standalone.mjs 1.0.2
+node tool\package-standalone.mjs 1.0.3
 node tool\verify-standalone.mjs
 ```
 

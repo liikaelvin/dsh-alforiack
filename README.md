@@ -11,8 +11,8 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 - 包名：`alforiack`
 - 显示名：`方寸心云`（中文）/ `Alforiack`（英文）
 - 内部 presetId：`xinyun-role`
-- 版本：`1.0.2`
-- 兼容范围：DSH `>=0.2.2-rc.5 <0.4.0`（已验证 `0.2.2-rc.5`、`0.3.0-rc.2`）
+- 版本：`1.0.3`
+- 兼容范围：DSH `>=0.2.2-rc.5 <0.4.0`（已验证 `0.2.2-rc.5`、`0.3.0-rc.2`、`0.3.0-rc.4`）
 
 ## 目录
 
@@ -34,19 +34,19 @@ NOTICE
 发布包是自包含的插件 tarball：
 
 ```text
-alforiack-1.0.2.tgz
+alforiack-1.0.3.tgz
 ```
 
 在 DSH 中打开 **Plugins → Add plugin**，粘贴下面的 Release 下载地址，或选择已下载的 `.tgz`：
 
 ```text
-https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.2/alforiack-1.0.2.tgz
+https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.3/alforiack-1.0.3.tgz
 ```
 
 也可以使用 DSH CLI：
 
 ```text
-dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.2.tgz
+dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.3.tgz
 ```
 
 安装即可使用：默认档案根落在 `<DSH_HOME 或 ~/.dsh>/xinyun-role/archives-meta` 与 `.../xinyun-role/archives`，无需手动配置；需要自定义路径时再填写 `archivesRoot` / `workspaceRoot`（必须是绝对路径）。
@@ -72,3 +72,4 @@ node tool\verify-standalone.mjs
 DSH 本体是 MIT 许可；插件自己的许可与 DSH 本体的许可相互独立。
 
 随包携带的第三方运行时依赖 `flexsearch` 采用 Apache-2.0，其许可文件位于 `node_modules/flexsearch/LICENSE`。
+

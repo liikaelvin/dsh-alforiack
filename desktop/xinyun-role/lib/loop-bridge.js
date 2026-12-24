@@ -1055,16 +1055,20 @@ export class LoopBridge {
     return out;
   }
 
-  /** 用 DSH tools 服务核对角色工具是否真的进入该 agent 的可见工具集（只读）；同时记录全部可见工具的脱敏描述。 */
+  /** 用 DSH tools 服务核对角色工具是否真的进入该 agent 的可见工具集（只读）；同时记录全部可见工具的脱敏描述。
+   *  DSH 0.3.0-rc.3+ 的 ToolsService 提供 getAll(scope)；旧版提供 schemas(scope)。优先 getAll，旧版回退 schemas。 */
   _verifyRoleToolsVisibility(tools, agent, expectedNames) {
     const scope = agent ?? null;
     const gaps = [];
     let schemaNames = null;
     let getNames = null;
     let availableToolSchemas = [];
-    if (tools !== null && typeof tools.schemas === 'function') {
+    const listMethod = tools !== null && typeof tools.getAll === 'function'
+      ? 'getAll'
+      : (tools !== null && typeof tools.schemas === 'function' ? 'schemas' : null);
+    if (listMethod !== null) {
       try {
-        const list = tools.schemas(scope);
+        const list = tools[listMethod](scope);
         if (Array.isArray(list)) {
           const names = [];
           for (const item of list) {
@@ -1073,13 +1077,13 @@ export class LoopBridge {
           schemaNames = names;
           availableToolSchemas = this._sanitizeVisibleToolSchemas(list);
         } else {
-          gaps.push('tools.schemas(agent) 未返回数组：无法核对 agent 可见工具');
+          gaps.push(`tools.${listMethod}(agent) 未返回数组：无法核对 agent 可见工具`);
         }
       } catch (error) {
-        gaps.push(`tools.schemas(agent) 校验失败：${error instanceof Error ? error.message : String(error)}`);
+        gaps.push(`tools.${listMethod}(agent) 校验失败：${error instanceof Error ? error.message : String(error)}`);
       }
     } else {
-      gaps.push('tools 服务缺少 schemas(agent)：无法核对 agent 可见工具');
+      gaps.push('tools 服务缺少 getAll(agent)/schemas(agent)：无法核对 agent 可见工具');
     }
     if (tools !== null && typeof tools.get === 'function') {
       getNames = [];

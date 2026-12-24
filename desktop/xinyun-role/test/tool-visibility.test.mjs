@@ -30,7 +30,7 @@ async function setupSealed(prefix) {
   return { t, store, archive };
 }
 
-function makeToolsRuntime() {
+function makeToolsRuntime({ omitSchemas = false } = {}) {
   const layers = new Map();
   const registerCalls = [];
   const disposeCalls = [];
@@ -56,9 +56,14 @@ function makeToolsRuntime() {
     get(name, viewScope) {
       return layerOf(viewScope).get(name);
     },
-    schemas(viewScope) {
-      return [...layerOf(viewScope).values()].map((definition) => ({ name: definition.name }));
+    getAll(viewScope) {
+      return [...layerOf(viewScope).values()];
     },
+    ...(omitSchemas ? {} : {
+      schemas(viewScope) {
+        return [...layerOf(viewScope).values()].map((definition) => ({ name: definition.name }));
+      },
+    }),
   });
   return {
     layers,
@@ -78,8 +83,8 @@ function makeToolsRuntime() {
  *  - 'invisible'   : 直接属性与 inject 子 context 的 tools 都落在 plugin 错误作用域
  *                    （register 返回 disposer 但 agent visible view 看不到）。
  */
-function makeScopedHost({ mode = 'direct' } = {}) {
-  const runtime = makeToolsRuntime();
+function makeScopedHost({ mode = 'direct', runtimeOptions = {} } = {}) {
+  const runtime = makeToolsRuntime(runtimeOptions);
   const listeners = new Map();
   const liveSessions = new Map();
   const titles = new Map();
@@ -364,6 +369,33 @@ test('tools 可见性：register 返回 disposer 但 agent 不可见 → gap 可
     await host.emitSerial('agent/disposed', { agent: created.agent });
     assert.deepEqual(bridge.diagnostics(), []);
     assert.deepEqual(host.runtime.visibleNames('plugin'), []);
+  } finally {
+    bridge.dispose();
+    t.cleanup();
+  }
+});
+
+test('tools 可见性：DSH 0.3.0-rc.4 只有 getAll(agent)、没有 schemas → 仍注册成功且不进入回滚', async () => {
+  const { t, store, archive } = await setupSealed('xinyun-tool-vis-getall-');
+  const host = makeScopedHost({ mode: 'direct', runtimeOptions: { omitSchemas: true } });
+  const bridge = makeBridge(host, store);
+  try {
+    const created = host.createAgent({ sessionId: 'sess-vis-getall', cwd: archive.workspacePath });
+    await host.emitSerial('agent/created', { agent: created.agent });
+
+    assert.equal(typeof host.runtime.makeFacade(created.agent).schemas, 'undefined', '模拟 rc.4：没有 tools.schemas');
+    assert.equal(typeof host.runtime.makeFacade(created.agent).getAll, 'function');
+    assert.deepEqual(host.runtime.visibleNames(created.agent).sort(), [...ROLE_TOOL_NAMES].sort());
+
+    const inspected = bridge.inspect('sess-vis-getall');
+    assert.equal(inspected.tools.registered, true, '不能因缺少旧 schemas API 就回滚工具');
+    assert.equal(inspected.tools.toolVisibleInScope, true);
+    assert.deepEqual(inspected.tools.gaps, []);
+    for (const name of ROLE_TOOL_NAMES) assert.ok(inspected.tools.visibleToolNames.includes(name));
+    assert.equal(inspected.stableText.includes('七件工具'), true);
+
+    await host.emitSerial('agent/disposed', { agent: created.agent });
+    assert.deepEqual(host.runtime.visibleNames(created.agent), []);
   } finally {
     bridge.dispose();
     t.cleanup();

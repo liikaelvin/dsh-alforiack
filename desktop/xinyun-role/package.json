@@ -1,6 +1,6 @@
 {
   "name": "alforiack",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "description": "方寸心云 / Alforiack · DSH 角色插件：档案与会话、记忆链、情绪/信念/睡眠、白板迁移、多模态附件",
@@ -87,3 +87,4 @@
     }
   }
 }
+
