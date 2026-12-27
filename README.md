@@ -11,8 +11,8 @@ Alforiack 把“一个角色”落在档案、独立数据目录和一个绑定�
 - 包名：`alforiack`
 - 显示名：`方寸心云`（中文）/ `Alforiack`（英文）
 - 内部 presetId：`xinyun-role`
-- 版本：`1.0.4`
-- 兼容范围：DSH `>=0.2.2-rc.5 <0.4.0`（已验证 `0.2.2-rc.5`、`0.3.0-rc.2`、`0.3.0-rc.4`）
+- 版本：`1.0.5`
+- 兼容范围：DSH `>=0.2.2-rc.5 <0.5.0-0`（已验证 `0.2.2-rc.5`、`0.3.0-rc.2`、`0.3.0-rc.4`；`1.0.5` 按 `0.4.0-rc.1` 的 Workspace 接口适配）
 
 ## 目录
 
@@ -24,7 +24,7 @@ node_modules/flexsearch/  编译核心的运行时依赖（随包携带）
 desktop/xinyun-role/      插件源码、测试、构建与发布工具
   README.md               安装、配置、使用与开发说明
   docs/                   当前实现事实源
-docs/RELEASE-1.0.4.md     发布说明
+docs/RELEASE-1.0.5.md     发布说明
 LICENSE
 NOTICE
 ```
@@ -34,19 +34,19 @@ NOTICE
 发布包是自包含的插件 tarball：
 
 ```text
-alforiack-1.0.4.tgz
+alforiack-1.0.5.tgz
 ```
 
 在 DSH 中打开 **Plugins → Add plugin**，粘贴下面的 Release 下载地址，或选择已下载的 `.tgz`：
 
 ```text
-https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.4/alforiack-1.0.4.tgz
+https://github.com/liikaelvin/dsh-alforiack/releases/download/v1.0.5/alforiack-1.0.5.tgz
 ```
 
 也可以使用 DSH CLI：
 
 ```text
-dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.4.tgz
+dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.5.tgz
 ```
 
 安装即可使用：默认档案根落在 `<DSH_HOME 或 ~/.dsh>/xinyun-role/archives-meta` 与 `.../xinyun-role/archives`，无需手动配置；需要自定义路径时再填写 `archivesRoot` / `workspaceRoot`（必须是绝对路径）。
@@ -57,7 +57,7 @@ dsh plugin --profile <profile> add <绝对路径>\alforiack-1.0.4.tgz
 cd desktop\xinyun-role
 node --test test\*.test.mjs
 node tool\host-smoke.mjs
-node tool\package-standalone.mjs 1.0.4
+node tool\package-standalone.mjs 1.0.5
 node tool\verify-standalone.mjs
 ```
 

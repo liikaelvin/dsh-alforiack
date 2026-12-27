@@ -29,6 +29,7 @@ import { xinyunPaths, sha256Hex, DEFAULT_PRESET_ID } from './archive-store.js';
 import { readBinding, bindSession } from './session-binding.js';
 import { isXinyunRolePreset, XINYUN_ROLE_PRESET_ID } from './preset.js';
 import { readService } from './host-service.js';
+import { findWorkspaceByPath } from './workspace-lookup.js';
 import { SessionTitleSync } from './session-title.js';
 import { OPENING_PROMPT_TEXT } from './opening-placeholder.js';
 
@@ -410,28 +411,13 @@ export class OnboardingProvisioner {
   }
 
   async _findWorkspaceByPath(workspacePath) {
-    const target = normalizePath(workspacePath);
     if (this.workspaceFindByPathOverride !== null) {
       const found = await this.workspaceFindByPathOverride(workspacePath);
       if (found) return found;
       return null;
     }
-    const reg = this.workspaceRegistry;
-    if (!reg) return null;
-    for (const name of ['findByPath', 'getByPath', 'findWorkspaceByPath']) {
-      if (typeof reg[name] !== 'function') continue;
-      try {
-        const found = await reg[name](workspacePath);
-        if (found) return found;
-      } catch { /* 继续 */ }
-    }
-    const listed = await this._listWorkspaces();
-    for (const item of listed) {
-      if (!isRecord(item)) continue;
-      const candidate = item.path ?? item.rootPath ?? item.workspacePath ?? item.cwd;
-      if (isNonEmptyText(candidate) && normalizePath(candidate) === target) return item;
-    }
-    return null;
+    // DSH 0.4：resolveByPath / environments.mainDirectory；0.3 的 path 与 findByPath 仍兼容。
+    return findWorkspaceByPath(this.workspaceRegistry, workspacePath);
   }
 
   // ── 依赖适配：sessionController ────────────────────────────────────────────

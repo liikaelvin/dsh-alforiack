@@ -28,6 +28,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import { readJsonFile, writeJsonAtomic, NODE_IO } from '../../../app/dist/core/cache/atomic.js';
 import { XinyunError } from './errors.js';
+import { findWorkspaceByPath } from './workspace-lookup.js';
 
 export const WORKSPACE_SETTINGS_SCHEMA = 'xinyun-workspace-settings/v1';
 export const DEFAULT_SHARED_WORKSPACE_TITLE = '方寸心云角色';
@@ -248,38 +249,8 @@ export class WorkspaceSettingsManager {
   }
 
   async _findByPath(registry, workspacePath) {
-    if (!registry || !isNonEmptyText(workspacePath)) return null;
-    const target = pathKey(workspacePath);
-    for (const name of ['findByPath', 'getByPath', 'findWorkspaceByPath']) {
-      if (typeof registry[name] !== 'function') continue;
-      try {
-        const found = await registry[name](workspacePath);
-        if (found) return found;
-      } catch { /* 继续尝试下一个查询口 */ }
-    }
-    for (const name of ['list', 'listWorkspaces', 'getAll', 'getWorkspaces']) {
-      if (typeof registry[name] !== 'function') continue;
-      try {
-        const value = await registry[name]();
-        const listed = Array.isArray(value)
-          ? value
-          : (Array.isArray(value?.workspaces) ? value.workspaces : (Array.isArray(value?.items) ? value.items : []));
-        for (const item of listed) {
-          if (!isRecord(item)) continue;
-          const candidate = item.path ?? item.rootPath ?? item.workspacePath ?? item.cwd;
-          if (isNonEmptyText(candidate) && pathKey(candidate) === target) return item;
-        }
-        return null;
-      } catch { /* 继续 */ }
-    }
-    if (Array.isArray(registry.workspaces)) {
-      for (const item of registry.workspaces) {
-        if (!isRecord(item)) continue;
-        const candidate = item.path ?? item.rootPath ?? item.workspacePath ?? item.cwd;
-        if (isNonEmptyText(candidate) && pathKey(candidate) === target) return item;
-      }
-    }
-    return null;
+    // DSH 0.4：resolveByPath / environments.mainDirectory；0.3 的 path 与 findByPath 仍兼容。
+    return findWorkspaceByPath(registry, workspacePath);
   }
 
   _validatePath(value) {

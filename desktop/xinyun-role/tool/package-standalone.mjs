@@ -8,7 +8,7 @@
  * 并把前缀改写成包内路径，得到一个可独立安装的 .tgz。
  *
  * 产物：<plugin>/release/alforiack-<version>.tgz
- * 用法：node tool/package-standalone.mjs [version]   （version 默认 1.0.4）
+ * 用法：node tool/package-standalone.mjs [version]   （version 默认 1.0.5）
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -23,7 +23,7 @@ const appData = resolve(productDir, 'app', 'data');
 
 const VERSION = process.argv[2] && /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(process.argv[2])
   ? process.argv[2]
-  : '1.0.4';
+  : '1.0.5';
 
 const staging = resolve(pluginDir, '.build', 'standalone');
 const releaseDir = resolve(pluginDir, 'release');
