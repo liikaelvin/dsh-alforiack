@@ -17,7 +17,8 @@ import { readJsonFile, writeJsonAtomic, NODE_IO } from '../../../app/dist/core/c
 import { XinyunError } from './errors.js';
 import { hashCanonical, xinyunPaths, turnFilePath } from './archive-store.js';
 import { loadSync } from './lazy-load.js';
-import { runExpectationTurn, cloneExpectationResult } from './expectation.js';
+import { cloneExpectationResult } from './expectation.js';
+import { runExpectationMirror } from './expectation-mirror.js';
 
 export const TURN_COMMIT_SCHEMA = 'xinyun-turn-commit/v1';
 export const TURN_FILE_SCHEMA = 'xinyun-turn/v1';
@@ -462,21 +463,20 @@ export class TurnCommitter {
 
     // M2-B2：按 snapshot.at → 本轮 at 的真实 Δt 推进角色状态（恰好一次；崩溃重试若快照已是本轮则不再推进）。
     const alreadyAdvanced = base.turn === turn && base.at === at && isRecord(base.stateAdvance);
-    // 期待窗口（承诺/兑现/渴望/信任）：原 `/turn` 次序 recordPromises → advanceExpectations（回合开始）
-    // 与 recordExpectations（回合结束，她那句话）。prepared 账本已缓存则复用（崩溃重试不重复记录/结账）；
-    // 已推进的断面已带读数也直接复用。失败已转成可见 gap，不阻断提交；不调模型（纯本地词表/函数）。
+    // 期待窗口 = 期待链状态的镜像：链在整理时判断（段点/闭合/过期），窗口把状态翻译成
+    // pending / fulfilled / missed，并以窗口内容的前后变动驱动信任、结账记忆与渴望。
+    // prepared 账本已缓存则复用（崩溃重试不重复记录/结账）；已推进的断面已带读数也直接复用。
+    // 失败已转成可见 gap，不阻断提交；不调模型。
     let effectiveExpectation = null;
     if (isRecord(existing?.expectation)) effectiveExpectation = cloneExpectationResult(existing.expectation);
     else if (alreadyAdvanced && isRecord(base.stateAdvance?.expectation)) effectiveExpectation = cloneExpectationResult(base.stateAdvance.expectation);
     else {
-      effectiveExpectation = runExpectationTurn({
+      effectiveExpectation = cloneExpectationResult(runExpectationMirror({
         snapshot: base,
-        userMessage,
-        speech,
         atMs: at * 1000,
         dataDir: this.dataDir,
         runtimeDir,
-      });
+      }));
     }
     let workingBase = base;
     let advanceReading;
